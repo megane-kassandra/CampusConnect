@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+# Django
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+# Modèles faciaux (téléchargés par `manage.py download_face_models`)
+/models/
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+# Données biométriques de test
+visage*.jpg
+visage*.png
+face_references/
