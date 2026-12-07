@@ -1,0 +1,161 @@
+# ===== Secrets & environnement =====
+.env
+.env.*
+!.env.example
+.envrc
+*.key
+*.pem
+*.crt
+*.p12
+*.jks
+*.keystore
+*.secret
+secrets.yml
+secrets.yaml
+secrets.json
+*-local.yml
+*-local.properties
+application-local.yml
+application-local.properties
+
+# ===== Logs & diagnostics =====
+*.log
+*.log.*
+logs/
+diagnostic*.txt
+
+# ===== Build Maven =====
+target/
+*.class
+*.jar
+*.war
+*.hprof
+hs_err_pid*
+replay_pid*
+!.mvn/wrapper/maven-wrapper.jar
+dependency-reduced-pom.xml
+.flattened-pom.xml
+
+# ===== Fichiers temporaires =====
+*.bak
+*.orig
+*.rej
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ===== IDE =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.history/
+
+# ===== OS =====
+.DS_Store
+._*
+.AppleDouble
+Thumbs.db
+Desktop.ini
+.directory
+
+# ===== PID & runtime =====
+*.pid
+
+# ===== Docker =====
+docker-compose.override.yml
+
+# ===== Node (si frontend dans le monorepo plus tard) =====
+node_modules/
+dist/
+build/
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ===== uv / venv =====
+.venv/
+venv/
+env/
+.uv/
+
+# ===== Django =====
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+staticfiles.json
+
+# ===== Env & secrets =====
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+*.secret
+
+# ===== Tests & coverage =====
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.swp
+*.swo
+.classpath
+.project
+.settings/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== CampusConnect (fichiers locaux de debug) =====
+*.pid
+diagnostic.txt
+*.bak
+# Biometric data
+media/
+face_references/
+visage.jpg
+visage.png
+auth_service_context.txt
+
+# Tests and logs
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.log
+
+# Django generated files
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+
+.env
