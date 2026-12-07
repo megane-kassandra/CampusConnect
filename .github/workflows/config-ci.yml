@@ -3,10 +3,10 @@ name: Config Server — CI/CD
 on:
   push:
     branches: [main, nelson]
-    paths: ['CampusConnect-auth_service/config_service/**', '.github/workflows/config-ci.yml']
+    paths: ['config_service/**', '.github/workflows/config-ci.yml']
   pull_request:
     branches: [main, nelson]
-    paths: ['CampusConnect-auth_service/config_service/**', '.github/workflows/config-ci.yml']
+    paths: ['config_service/**', '.github/workflows/config-ci.yml']
 
 env:
   REGISTRY: ghcr.io
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: CampusConnect-auth_service/config_service
+        working-directory: config_service
 
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: config-test-reports
-          path: CampusConnect-auth_service/config_service/target/surefire-reports/
+          path: config_service/target/surefire-reports/
           retention-days: 7
 
   docker:
@@ -62,7 +62,7 @@ jobs:
 
       - name: Package JAR
         run: ./mvnw -B -DskipTests package
-        working-directory: CampusConnect-auth_service/config_service
+        working-directory: config_service
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -77,7 +77,7 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v5
         with:
-          context: CampusConnect-auth_service/config_service
+          context: config_service
           push: true
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}

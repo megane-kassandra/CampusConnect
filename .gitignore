@@ -76,3 +76,37 @@ docker-compose.override.yml
 node_modules/
 dist/
 build/
+
+# ===== Python / Django =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+db.sqlite3
+.venv/
+venv/
+
+# ===== Rapports =====
+reports/
+
+# ===== Binaires =====
+cloudflared
+*.onnx
+!models/det_500m.onnx
+!models/w600k_mbf.onnx
+
+# ===== Logs =====
+*.log
+
+# ===== Scripts jetables de dev =====
+check-all.sh
+conform-team.sh
+finish-conform.sh
+restructure-v2.sh
+diag-structure.sh
+fix-commit.sh
+fix-final.sh
