@@ -2,10 +2,10 @@ name: Config Server — CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, nelson]
     paths: ['CampusConnect-auth_service/config_service/**', '.github/workflows/config-ci.yml']
   pull_request:
-    branches: [main]
+    branches: [main, nelson]
     paths: ['CampusConnect-auth_service/config_service/**', '.github/workflows/config-ci.yml']
 
 env:

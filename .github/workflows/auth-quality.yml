@@ -2,10 +2,10 @@ name: Auth Service — CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, nelson]
     paths: ['CampusConnect-auth_service/auth_service/**', '.github/workflows/auth-quality.yml']
   pull_request:
-    branches: [main]
+    branches: [main, nelson]
     paths: ['CampusConnect-auth_service/auth_service/**', '.github/workflows/auth-quality.yml']
 
 env:

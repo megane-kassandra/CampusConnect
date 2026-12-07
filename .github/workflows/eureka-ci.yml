@@ -2,10 +2,10 @@ name: Eureka Server — CI/CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, nelson]
     paths: ['CampusConnect-auth_service/eureka_service/**', '.github/workflows/eureka-ci.yml']
   pull_request:
-    branches: [main]
+    branches: [main, nelson]
     paths: ['CampusConnect-auth_service/eureka_service/**', '.github/workflows/eureka-ci.yml']
 
 env:
