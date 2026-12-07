@@ -81,3 +81,31 @@ pytest                                     # 70 tests ; pytest --cov=authenticat
 * **AWS Rekognition (1:N) remplacé** par un moteur local 1:1 (SCRFD + ArcFace, onnxruntime) : conforme à D5/D7 (embeddings chiffrés, images jamais stockées), sans clé AWS ni frais.
 * Modèle `User` personnalisé (UUID, statut, rôle, matricule) : **supprimez l'ancienne `db.sqlite3`** avant `migrate` (le modèle utilisateur a changé).
 * Les anciennes pages de démo WebAuthn / caméra (sessions Django + CSRF) sont remplacées par `/app/`, qui utilise les vrais endpoints à jetons.
+
+---
+
+## ⚙️ Prérequis système
+
+Ce dépôt **ne versionne aucun binaire volumineux**. Deux outils doivent être installés localement avant de tester le service Auth sur un téléphone réel.
+
+### 1. `cloudflared` — tunnel HTTPS pour l'empreinte et la caméra
+
+**Pourquoi ?** WebAuthn (empreinte) et la caméra n'existent **que** dans un contexte sécurisé : HTTPS ou `localhost`. Un simple `http://192.168.x.x:8081` ne fonctionne pas. Pour tester depuis un téléphone réel, il faut un tunnel HTTPS vers `http://localhost:8081`. `cloudflared` fait ça gratuitement.
+
+**Pourquoi pas dans le dépôt ?** C'est un binaire de **~40 Mo**, spécifique à la plateforme (Linux amd64). Git stocke chaque version d'un fichier pour toujours : versionner un binaire gonfle `.git/objects/` définitivement, même après suppression. Convention universelle : on versionne la **recette**, pas le gâteau.
+
+**Installation (une seule fois) :**
+
+```bash
+# Méthode 1 — paquet système Debian/Kali (recommandé, mises à jour auto)
+curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb -o /tmp/cloudflared.deb
+sudo dpkg -i /tmp/cloudflared.deb
+cloudflared --version       # doit afficher "cloudflared version ..."
+
+# Méthode 2 — binaire local (sans sudo)
+mkdir -p ~/bin
+curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
+     -o ~/bin/cloudflared
+chmod +x ~/bin/cloudflared
+export PATH="$HOME/bin:$PATH"     # à ajouter dans ~/.zshrc ou ~/.bashrc
+cloudflared --version

@@ -49,7 +49,7 @@ jobs:
       DJANGO_SECRET_KEY: 'ci-secret-key-for-tests-only'
       JWT_SECRET: 'ci-jwt-secret-for-tests-only'
       QR_SIGNING_KEY: 'ci-qr-secret-for-tests-only'
-      BIOMETRIC_KEY: 'ci-biometric-key-for-tests-only'
+      BIOMETRIC_KEY: 'sk_zOLaoD6NXihaNVJ5OqW-VWH8TjdMfb5JzPFeOlYE='
 
     steps:
       - uses: actions/checkout@v4
