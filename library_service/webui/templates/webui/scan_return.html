@@ -1,0 +1,43 @@
+{% extends 'webui/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Valider un retour de livre</h4>
+            </div>
+            <div class="card-body text-center">
+                {% if success %}
+                    <div class="alert alert-success">
+                        <h5>✅ Livre "{{ book_title }}" retourné avec succès !</h5>
+                        {% if message_attente %}<p class="mt-2 mb-0">{{ message_attente }}</p>{% endif %}
+                    </div>
+                {% endif %}
+                {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+                <p>Scannez le QR code de l'étudiant ou saisissez son code manuellement.</p>
+                <div id="reader" style="width: 100%; max-width: 400px; margin: 0 auto;" class="mb-4"></div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="input-group mb-3">
+                        <input type="text" name="qr_token" id="qr_token_input" class="form-control" placeholder="Code QR" required>
+                        <button class="btn btn-success" type="submit">Valider</button>
+                    </div>
+                </form>
+                <a href="{% url 'loan-list' %}" class="btn btn-outline-secondary w-100 mt-3">Retour à la liste</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+    function onScanSuccess(decodedText) {
+        document.getElementById('qr_token_input').value = decodedText;
+        html5QrcodeScanner.clear();
+        document.forms[0].submit();
+    }
+    let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+    html5QrcodeScanner.render(onScanSuccess);
+</script>
+{% endblock %}

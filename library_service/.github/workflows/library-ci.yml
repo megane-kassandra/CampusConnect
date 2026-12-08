@@ -1,0 +1,20 @@
+name: Library Service - CI
+on:
+  push:
+    branches: [ main, christ ]
+    paths: ['library_service/**']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: library_service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.12.12'
+          enable-cache: true
+          working-directory: library_service
+      - run: uv sync --locked --no-install-project
+      - run: uv run pytest
