@@ -1,0 +1,22 @@
+{% load static %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusConnect · CMM</title><link rel="stylesheet" href="{% static 'webui/style.css' %}"></head>
+<body><header><small>CAMPUSCONNECT · PAGE CMM (PROVISOIRE)</small><h1>Niveau de maturité (CMM)</h1></header>
+<main><div id="out">Vérification des droits…</div></main>
+<script>
+const target = "{{ user_id }}";
+const out = document.getElementById("out");
+(async () => {
+  const token = localStorage.getItem("cc_access");
+  if (!token) { out.innerHTML = '<p>Connexion requise.</p><a class="btn" href="/app/?next=' + encodeURIComponent(location.pathname) + '">Se connecter</a>'; return; }
+  const r = await fetch("/api/auth/me", { headers: { Authorization: "Bearer " + token } });
+  if (!r.ok) { localStorage.removeItem("cc_access"); out.innerHTML = '<p>Session expirée.</p><a class="btn" href="/app/?next=' + encodeURIComponent(location.pathname) + '">Se reconnecter</a>'; return; }
+  const me = await r.json();
+  const allowed = me.id === target || me.role === "LECTURER" || me.role === "ADMIN";
+  out.textContent = "";
+  const p = document.createElement("p");
+  p.textContent = allowed ? "Accès autorisé (" + me.role + "). Le contenu CMM viendra avec le Course Service." : "Accès refusé : cette page n'est visible que par son propriétaire, un enseignant ou un administrateur.";
+  p.className = allowed ? "ok" : "ko";
+  out.appendChild(p);
+})();
+</script></body></html>

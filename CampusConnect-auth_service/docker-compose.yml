@@ -1,0 +1,50 @@
+# Auth Service + PostgreSQL (+ tunnel HTTPS pour tester sur téléphone).
+#   docker compose up -d --build                       # service + base
+#   docker compose --profile phone up -d --build       # + URL HTTPS publique (Cloudflare quick tunnel)
+#   docker compose logs tunnel | grep trycloudflare    # affiche l'URL à ouvrir sur le téléphone
+# Les secrets viennent de auth_service/.env (python auth_service/scripts/generate_env.py) ou de l'environnement.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me-locally}
+    volumes: [auth_db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_user -d auth_db"]
+      interval: 5s
+      retries: 10
+
+  auth-service:
+    build: ./auth_service
+    env_file:
+      - path: ./auth_service/.env
+        required: false
+    environment:
+      DJANGO_DEBUG: "false"
+      DB_ENGINE: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: auth_db
+      DB_USER: auth_user
+      DB_PASSWORD: ${DB_PASSWORD:-change-me-locally}
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,auth-service,.trycloudflare.com"
+      TRUST_PROXY_HEADERS: "true"
+      ENABLE_TEST_UI: "true"          # page /app/ pour les tests : mettre "false" en production
+      EUREKA_ENABLED: ${EUREKA_ENABLED:-false}
+      EUREKA_URL: ${EUREKA_URL:-http://host.docker.internal:8761/eureka}
+      EUREKA_INSTANCE_HOST: ${EUREKA_INSTANCE_HOST:-auth-service}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8081:8081"]
+
+  tunnel:
+    profiles: [phone]
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate --url http://auth-service:8081
+    depends_on: [auth-service]
+
+volumes:
+  auth_db_data:

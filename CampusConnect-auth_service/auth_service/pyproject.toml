@@ -1,0 +1,30 @@
+[project]
+name = "auth-service"
+version = "1.0.0"
+description = "Service d'authentification CampusConnect (Django + DRF)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django==6.1.3",
+    "djangorestframework==3.18.3",
+    "django-cors-headers==4.9.0",
+    "python-dotenv==1.2.4",
+    "whitenoise==6.12.0",
+    "gunicorn==27.0.1",
+    "psycopg[binary]==3.3.9",
+    "argon2-cffi==25.1.0",
+    "pyjwt==2.15.1",
+    "cryptography==50.0.2",
+    "qrcode==8.2",
+    "pillow==13.0.0",
+    "webauthn==3.0.1",
+    "numpy==2.5.5",
+    "opencv-python-headless==5.1.0.95",
+    "onnxruntime==1.32.0",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pytest-django==4.14.0", "pytest-cov==7.1.0", "scikit-image==0.26.0"]
+
+[tool.uv]
+package = false

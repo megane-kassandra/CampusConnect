@@ -1,0 +1,15 @@
+[hidden]{display:none !important}
+:root{--bg:#f5f7fb;--fg:#17202e;--mut:#5b6678;--pri:#1456c0;--ok:#127a4a;--ko:#b3261e;--card:#fff;--line:#d9dee8}
+@media(prefers-color-scheme:dark){:root{--bg:#10151f;--fg:#e8ecf4;--mut:#9aa6ba;--card:#182030;--line:#2b3548}}
+*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--fg);margin:0;padding:0 0 8rem}
+header,main,nav{max-width:640px;margin:0 auto;padding:.5rem 1rem}header small{color:var(--mut);letter-spacing:.05em}h1{margin:.2rem 0}h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+nav{display:flex;gap:.4rem;overflow-x:auto}nav button{background:var(--card);color:var(--fg);border:1px solid var(--line)}nav button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+label{display:block;margin:.6rem 0;font-size:.92rem}label small{display:block;color:var(--mut)}label.check{display:flex;gap:.5rem;align-items:flex-start}
+input,select{width:100%;padding:.7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;margin-top:.2rem}input[type=checkbox]{width:auto;margin-top:.25rem}
+button,.btn{display:inline-block;padding:.75rem 1rem;border:0;border-radius:8px;background:var(--pri);color:#fff;font:inherit;cursor:pointer;margin:.25rem .25rem .25rem 0;text-decoration:none}
+button.secondary{background:var(--card);color:var(--fg);border:1px solid var(--line)}button.danger{background:var(--ko)}button:disabled{opacity:.5}
+ul{padding-left:1.1rem}li{margin:.3rem 0}pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#status{position:fixed;left:0;right:0;bottom:0;margin:0;max-height:32vh;border-radius:12px 12px 0 0;font-size:.85rem}
+.muted{color:var(--mut)}.ok{color:var(--ok);font-weight:600}.ko{color:var(--ko);font-weight:600}
+#cam{position:fixed;inset:0;background:#000d;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+#cam video{width:100%;max-width:420px;border-radius:14px;transform:scaleX(-1);background:#111}#cam-msg{color:#fff;font-size:1.3rem;text-align:center;margin-top:1rem;min-height:3rem}

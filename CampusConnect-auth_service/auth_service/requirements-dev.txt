@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-django==4.14.0
+pytest-cov==7.1.0
+scikit-image==0.26.0   # image de test du moteur facial réel
