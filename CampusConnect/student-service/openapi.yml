@@ -1,0 +1,2066 @@
+openapi: 3.1.0
+info:
+  title: CampusConnect Student Service
+  version: 1.0.0
+servers:
+- url: /api/students/v1
+security:
+- bearerAuth: []
+paths:
+  /me:
+    get:
+      operationId: getMyRecord
+      summary: Consulter mon dossier
+      tags:
+      - Étudiant
+      x-required-role: STUDENT
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyRecord'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    put:
+      operationId: initializeMyRecord
+      summary: Initialiser mon dossier
+      tags:
+      - Étudiant
+      x-required-role: STUDENT
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyRecord'
+        '201':
+          description: Création confirmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyRecord'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: Service Auth indisponible
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /me/identity-sync:
+    post:
+      operationId: syncMyIdentity
+      summary: Actualiser mon nom depuis Auth
+      tags:
+      - Étudiant
+      x-required-role: STUDENT
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyRecord'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '503':
+          description: Service Auth indisponible
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /records:
+    get:
+      operationId: listStudents
+      summary: Rechercher des dossiers
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentPage'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: academicYearId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: offeringId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: academicStatus
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/AcademicStatus'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /records/{id}:
+    get:
+      operationId: getStudentRecord
+      summary: Consulter un dossier administratif
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRecord'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /records/{id}/academic-records:
+    post:
+      operationId: prepareAnnualRecord
+      summary: Créer un brouillon
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '201':
+          description: Création confirmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+                example: '"v1"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualRecord'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '422':
+          description: Offre indisponible
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRecord'
+  /records/{id}/academic-records/{yearId}:
+    get:
+      operationId: getAnnualRecord
+      summary: Consulter un rattachement annuel
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+                example: '"v1"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualRecord'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: yearId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: modifyAnnualDraft
+      summary: Modifier un brouillon
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+                example: '"v1"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualRecord'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '412':
+          description: Version périmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '422':
+          description: Offre indisponible
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '428':
+          description: En-tête If-Match requis
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: yearId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          example: '"v1"'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeOffering'
+  /records/{id}/academic-records/{yearId}/validate:
+    post:
+      operationId: validateAnnualRecord
+      summary: Valider le rattachement annuel
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+                example: '"v1"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualRecord'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '412':
+          description: Version périmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '422':
+          description: Offre indisponible
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '428':
+          description: En-tête If-Match requis
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: yearId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          example: '"v1"'
+  /records/{id}/academic-records/{yearId}/corrections:
+    post:
+      operationId: correctAnnualRecord
+      summary: Corriger un rattachement validé
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+            ETag:
+              schema:
+                type: string
+                example: '"v1"'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualRecord'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '412':
+          description: Version périmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '422':
+          description: Offre indisponible
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '428':
+          description: En-tête If-Match requis
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: yearId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: If-Match
+        in: header
+        required: true
+        schema:
+          type: string
+          example: '"v1"'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+  /records/{id}/audit:
+    get:
+      operationId: listStudentAudit
+      summary: Consulter le journal du dossier
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /academic-years:
+    get:
+      operationId: listYears
+      summary: Lister les années académiques
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Year'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    post:
+      operationId: createYear
+      summary: Créer une année académique
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '201':
+          description: Création confirmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Year'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewYear'
+  /academic-years/current:
+    put:
+      operationId: setCurrentYear
+      summary: Définir l’année courante
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Year'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetCurrentYear'
+  /academic-years/{yearId}/offerings:
+    get:
+      operationId: listOfferings
+      summary: Lister les offres d’une année
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Offering'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: yearId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      operationId: createOffering
+      summary: Créer une offre
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '201':
+          description: Création confirmée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offering'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Conflit métier
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: yearId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOffering'
+  /offerings/{offeringId}:
+    patch:
+      operationId: setOfferingAvailability
+      summary: Définir la disponibilité d’une offre
+      tags:
+      - Scolarité
+      x-required-role: ADMIN
+      responses:
+        '200':
+          description: Requête traitée
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offering'
+        '400':
+          description: Requête invalide
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Authentification requise
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: Accès interdit
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: Ressource introuvable
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: Erreur interne ou de persistance
+          headers:
+            X-Request-ID:
+              description: Identifiant de corrélation
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      parameters:
+      - name: offeringId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetOfferingAvailability'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    AcademicStatus:
+      type: string
+      enum:
+      - DRAFT
+      - VALIDATED
+    RecordState:
+      type: string
+      enum:
+      - NO_CURRENT_YEAR
+      - AWAITING_ASSIGNMENT
+      - READY
+    ApiError:
+      type: object
+      required:
+      - code
+      - message
+      - details
+      - requestId
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+        requestId:
+          type: string
+    Year:
+      type: object
+      required:
+      - id
+      - code
+      - startsOn
+      - endsOn
+      - current
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+        current:
+          type: boolean
+    Offering:
+      type: object
+      required:
+      - id
+      - academicYearId
+      - facultyCode
+      - facultyLabel
+      - programCode
+      - programLabel
+      - levelCode
+      - levelLabel
+      - active
+      properties:
+        id:
+          type: string
+          format: uuid
+        academicYearId:
+          type: string
+          format: uuid
+        facultyCode:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+        facultyLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        programCode:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+        programLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        levelCode:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+        levelLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        active:
+          type: boolean
+    PublishedRecord:
+      type: object
+      required:
+      - academicYear
+      - faculty
+      - program
+      - level
+      - status
+      properties:
+        academicYear:
+          type: string
+        faculty:
+          type: string
+        program:
+          type: string
+        level:
+          type: string
+        status:
+          $ref: '#/components/schemas/AcademicStatus'
+    AnnualRecord:
+      type: object
+      required:
+      - id
+      - academicYearId
+      - offeringId
+      - academicYear
+      - faculty
+      - program
+      - level
+      - status
+      - version
+      - validatedAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        academicYearId:
+          type: string
+          format: uuid
+        offeringId:
+          type: string
+          format: uuid
+        academicYear:
+          type: string
+        faculty:
+          type: string
+        program:
+          type: string
+        level:
+          type: string
+        status:
+          $ref: '#/components/schemas/AcademicStatus'
+        version:
+          type: integer
+          minimum: 1
+        validatedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+        updatedAt:
+          type: string
+          format: date-time
+    MyRecord:
+      type: object
+      required:
+      - id
+      - matricule
+      - firstName
+      - lastName
+      - currentAcademicYear
+      - recordState
+      - currentRecord
+      - history
+      properties:
+        id:
+          type: string
+          format: uuid
+        matricule:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        currentAcademicYear:
+          anyOf:
+          - $ref: '#/components/schemas/Year'
+          - type: 'null'
+        recordState:
+          $ref: '#/components/schemas/RecordState'
+        currentRecord:
+          anyOf:
+          - $ref: '#/components/schemas/PublishedRecord'
+          - type: 'null'
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublishedRecord'
+    StudentSummary:
+      type: object
+      required:
+      - id
+      - matricule
+      - firstName
+      - lastName
+      - currentRecordState
+      - matchedAcademicStatus
+      properties:
+        id:
+          type: string
+          format: uuid
+        matricule:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        currentRecordState:
+          $ref: '#/components/schemas/RecordState'
+        matchedAcademicStatus:
+          anyOf:
+          - $ref: '#/components/schemas/AcademicStatus'
+          - type: 'null'
+    AdminRecord:
+      type: object
+      required:
+      - id
+      - matricule
+      - firstName
+      - lastName
+      - academicRecords
+      properties:
+        id:
+          type: string
+          format: uuid
+        matricule:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        academicRecords:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnualRecord'
+    AuditEvent:
+      type: object
+      required:
+      - id
+      - actorAuthUserId
+      - targetType
+      - targetId
+      - action
+      - changes
+      - reason
+      - requestId
+      - occurredAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorAuthUserId:
+          type: string
+          format: uuid
+        targetType:
+          type: string
+        targetId:
+          type: string
+          format: uuid
+        action:
+          type: string
+        changes:
+          type: object
+        reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+        requestId:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    StudentPage:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentSummary'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+    AuditPage:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - totalItems
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalItems:
+          type: integer
+    NewYear:
+      type: object
+      required:
+      - code
+      - startsOn
+      - endsOn
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{4}-[0-9]{4}$
+        startsOn:
+          type: string
+          format: date
+        endsOn:
+          type: string
+          format: date
+    SetCurrentYear:
+      type: object
+      required:
+      - academicYearId
+      properties:
+        academicYearId:
+          type: string
+          format: uuid
+    NewOffering:
+      type: object
+      required:
+      - facultyCode
+      - facultyLabel
+      - programCode
+      - programLabel
+      - levelCode
+      - levelLabel
+      properties:
+        facultyCode:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+        facultyLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        programCode:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+        programLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        levelCode:
+          type: string
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+        levelLabel:
+          type: string
+          minLength: 1
+          maxLength: 120
+        active:
+          type: boolean
+          default: true
+    SetOfferingAvailability:
+      type: object
+      required:
+      - active
+      properties:
+        active:
+          type: boolean
+    NewRecord:
+      type: object
+      required:
+      - academicYearId
+      - offeringId
+      properties:
+        academicYearId:
+          type: string
+          format: uuid
+        offeringId:
+          type: string
+          format: uuid
+    ChangeOffering:
+      type: object
+      required:
+      - offeringId
+      properties:
+        offeringId:
+          type: string
+          format: uuid
+    Correction:
+      type: object
+      required:
+      - offeringId
+      - reason
+      properties:
+        offeringId:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          minLength: 5
+          maxLength: 500

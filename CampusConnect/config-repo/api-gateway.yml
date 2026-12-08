@@ -1,0 +1,38 @@
+server:
+  port: 8080
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Les en-têtes X-Forwarded-* envoyés par un proxy du réseau privé (tunnel Cloudflare, reverse proxy local)
+          # sont conservés. Sans cette ligne, la Gateway les SUPPRIME : Django croit alors être en HTTP et les
+          # clés d'accès (WebAuthn) comme les QR codes échouent derrière HTTPS. Expression régulière Java
+          # appliquée à l'adresse IP de l'appelant ; adaptez-la si votre réseau Docker n'est pas privé.
+          trusted-proxies: '127\..*|10\..*|172\.(1[6-9]|2[0-9]|3[01])\..*|192\.168\..*|0:0:0:0:0:0:0:1|::1'
+          routes:
+            - id: auth-service
+              uri: lb://AUTH-SERVICE
+              predicates:
+                - Path=/api/auth/**,/app/**,/static/**,/cmm/**
+              filters:
+                - PreserveHostHeader
+            - id: student-service
+              uri: lb://STUDENT-SERVICE
+              predicates:
+                - Path=/api/students/**
+            - id: enrollment-service
+              uri: lb://ENROLLMENT-SERVICE
+              predicates:
+                - Path=/api/enrollments/**
+eureka:
+  client:
+    register-with-eureka: false
+    registry-fetch-interval-seconds: 10
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

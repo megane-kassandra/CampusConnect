@@ -1,0 +1,7 @@
+# Fins de ligne : LF partout (les scripts shell et les Dockerfile cassent en CRLF dans les conteneurs Linux).
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.jpg binary
+*.png binary
+*.jar binary

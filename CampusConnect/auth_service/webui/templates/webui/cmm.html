@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusConnect · Niveau de maturité</title>
+  <link rel="stylesheet" href="{% static 'webui/style.css' %}">
+</head>
+<body>
+  <header class="site-header"><div class="topbar"><a class="brand" href="/app/"><span class="brand-mark" aria-hidden="true">C</span>Campus<span>Connect</span></a></div></header>
+  <main class="standalone">
+    <h1>Niveau de maturité</h1>
+    <div class="subcard">
+      <p id="out" role="status">Vérification de l’accès…</p>
+      <a id="action" class="btn" href="/app/" hidden>Retour à CampusConnect</a>
+    </div>
+  </main>
+  {{ user_id|json_script:"target" }}
+  <script>
+    const target = JSON.parse(document.getElementById("target").textContent);
+    const out = document.getElementById("out");
+    const action = document.getElementById("action");
+
+    function offerLogin(message, label) {
+      out.textContent = message;
+      action.textContent = label;
+      action.href = "/app/?next=" + encodeURIComponent(location.pathname);
+      action.hidden = false;
+    }
+
+    (async () => {
+      const token = localStorage.getItem("cc_access");
+      if (!token) { offerLogin("Connecte-toi pour accéder à cette page.", "Se connecter"); return; }
+      try {
+        const response = await fetch("/api/auth/me", { headers: { Authorization: "Bearer " + token } });
+        if (response.status === 401) {
+          localStorage.removeItem("cc_access");
+          offerLogin("Ta session a expiré.", "Se reconnecter");
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const user = await response.json();
+        const allowed = user.id === target || user.role === "LECTURER" || user.role === "ADMIN";
+        out.textContent = allowed
+          ? "Accès autorisé. Le niveau de maturité s’affichera ici quand le service des cours sera disponible."
+          : "Cette page est accessible au titulaire du compte, aux enseignants et aux administrateurs.";
+        action.hidden = false;
+      } catch {
+        out.textContent = "La vérification de l’accès a échoué. Vérifie ta connexion et recharge la page.";
+      }
+    })();
+  </script>
+</body>
+</html>

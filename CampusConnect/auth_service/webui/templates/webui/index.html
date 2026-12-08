@@ -1,0 +1,183 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142e29">
+  <title>CampusConnect · Espace universitaire</title>
+  <link rel="stylesheet" href="{% static 'webui/style.css' %}">
+  <script defer src="{% static 'webui/student.js' %}"></script>
+  <script defer src="{% static 'webui/enrollment.js' %}"></script>
+  <script defer src="{% static 'webui/app.js' %}"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="topbar">
+      <a class="brand" href="/app/" aria-label="CampusConnect, accueil"><span class="brand-mark" aria-hidden="true">C</span>Campus<span>Connect</span></a>
+      <nav id="tabs" aria-label="Navigation principale" hidden>
+        <button type="button" data-tab="campaigns">Campagnes</button>
+        <button type="button" data-tab="enrollment" hidden>Mes inscriptions</button>
+        <button type="button" data-tab="admissions" hidden>Inscriptions</button>
+        <button type="button" class="on" data-tab="login" aria-current="page">Connexion</button>
+        <button type="button" data-tab="register">Inscription</button>
+        <button type="button" data-tab="account" hidden>Mon compte</button>
+        <button type="button" data-tab="student" hidden>Mon dossier étudiant</button>
+        <button type="button" data-tab="school" hidden>Scolarité</button>
+        <button type="button" data-tab="admin" hidden>Administration</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <aside class="campus-panel" aria-label="CampusConnect">
+      <div class="campus-img"></div>
+      <div class="campus-copy">
+        <p class="campus-headline">Ton espace<br>universitaire</p>
+        <p>Retrouve ton profil, tes méthodes de connexion et ton QR code personnel.</p>
+      </div>
+      <a class="photo-credit" href="https://unsplash.com/photos/historic-brick-building-on-university-campus-h7hDCemwUDQ">Photo © @jiashengc · Unsplash</a>
+    </aside>
+
+    <noscript><p class="subcard">Active JavaScript dans ton navigateur pour accéder à CampusConnect.</p></noscript>
+    <div id="workspace" class="workspace" hidden>
+      <div id="origin-warning" class="notice" data-tone="error" role="alert" hidden></div>
+      <div id="status" class="notice" role="status" aria-live="polite" hidden></div>
+
+      <section id="login" class="tab" aria-labelledby="login-title">
+        <div class="page-heading">
+          <h1 id="login-title" tabindex="-1">Connecte-toi</h1>
+          <p>Accède à ton espace CampusConnect.</p>
+        </div>
+        <form id="login-form" class="form-stack">
+          <label id="login-identifier">Adresse e-mail ou matricule<input id="l-id" maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nom@universite.cm"></label>
+          <div id="login-password"><label for="l-pass">Mot de passe</label><span class="password-field"><input id="l-pass" type="password" autocomplete="current-password" maxlength="128"><button type="button" class="text-btn password-toggle" data-password="l-pass" aria-label="Afficher le mot de passe">Afficher</button></span></div>
+          <button type="submit" id="l-pwd" class="wide">Se connecter <span aria-hidden="true">→</span></button>
+        </form>
+        <div id="login-alternatives" class="alternatives">
+          <p class="divider">Autres méthodes de connexion</p>
+          <div class="actions">
+            <button type="button" id="l-fp" class="secondary">Utiliser une clé d’accès</button>
+            <button type="button" id="l-face" class="secondary" aria-describedby="face-hint">Utiliser mon visage</button>
+          </div>
+          <p id="face-hint" class="hint">Pour la connexion par visage, saisis d’abord ton adresse e-mail ou ton matricule.</p>
+        </div>
+        <p class="switch">Première visite ? <button type="button" class="text-btn" data-go="register">Créer un compte</button></p>
+      </section>
+
+      <section id="register" class="tab" aria-labelledby="register-title" hidden>
+        <div class="page-heading">
+          <h1 id="register-title" tabindex="-1">Créer un compte</h1>
+          <p>Renseigne tes informations pour commencer.</p>
+        </div>
+        <ol class="progress" aria-label="Progression de l’inscription">
+          <li id="progress-info" aria-current="step"><span>1</span> Informations</li>
+          <li id="progress-verify"><span>2</span> Vérification</li>
+          <li id="progress-done"><span>3</span> Confirmation</li>
+        </ol>
+        <div id="reg-form">
+          <form id="registration-form" class="form-stack">
+            <div class="field-grid">
+              <label>Prénom<input id="r-first" autocomplete="given-name" maxlength="100" required></label>
+              <label>Nom<input id="r-last" autocomplete="family-name" maxlength="100" required></label>
+            </div>
+            <label>Adresse e-mail<input id="r-email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Téléphone<input id="r-phone" type="tel" autocomplete="tel" maxlength="20" required placeholder="+237 6XX XXX XXX"></label>
+            <div><label for="r-pass">Mot de passe</label><span class="password-field"><input id="r-pass" type="password" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="password-hint" required><button type="button" class="text-btn password-toggle" data-password="r-pass" aria-label="Afficher le mot de passe">Afficher</button></span><small id="password-hint" class="hint">Au moins 8 caractères, une majuscule et un chiffre.</small></div>
+            <label>Type de compte<select id="r-role" aria-describedby="role-hint"><option value="STUDENT">Étudiant</option><option value="LECTURER">Enseignant</option><option value="ADMIN">Administrateur</option></select><small id="role-hint" hidden>Ce compte doit être approuvé par un administrateur.</small></label>
+            <button type="submit" id="r-start" class="wide">Continuer <span aria-hidden="true">→</span></button>
+          </form>
+          <details class="subcard resume">
+            <summary>Reprendre une inscription interrompue</summary>
+            <form id="resume-form" class="form-stack">
+              <label>Adresse e-mail<input id="rs-email" type="email" autocomplete="username" required></label>
+              <label>Mot de passe<input id="rs-pass" type="password" autocomplete="current-password" required></label>
+              <button type="submit" id="r-resume" class="secondary">Reprendre l’inscription</button>
+            </form>
+          </details>
+        </div>
+
+        <div id="reg-steps" hidden>
+          <h2 id="steps-title" tabindex="-1">Vérifie ton identité</h2>
+          <ul id="steps" class="checklist"></ul>
+          <div id="registration-biometrics">
+            <label class="check"><input type="checkbox" id="r-consent"><span>J’accepte le traitement de mes données biométriques.<small>Politique 1.0. CampusConnect conserve une clé publique pour la clé d’accès et un gabarit chiffré pour le visage. Aucune image n’est conservée.</small></span></label>
+            <div class="actions"><button type="button" id="r-fp" class="secondary">Enregistrer ma clé d’accès</button><button type="button" id="r-face" class="secondary">Enregistrer mon visage</button></div>
+          </div>
+          <p id="finish-hint" class="hint"></p>
+          <button type="button" id="r-complete" class="wide">Finaliser l’inscription <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div id="reg-done" class="subcard" hidden>
+          <h2 id="done-title" tabindex="-1"></h2>
+          <p id="done-description"></p>
+          <button type="button" data-go="login">Aller à la connexion <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="register-switch" class="switch">Déjà un compte ? <button type="button" class="text-btn" data-go="login">Se connecter</button></p>
+      </section>
+
+      <section id="account" class="tab" aria-labelledby="account-title" hidden>
+        <div class="page-heading"><h1 id="account-title" tabindex="-1">Mon compte</h1><p>Consulte ton profil et gère tes méthodes de connexion.</p></div>
+        <div id="acc-out" class="subcard"><p id="account-info">Chargement du compte…</p><button id="account-retry" type="button" class="secondary" hidden>Réessayer</button></div>
+        <div id="acc-in" class="card-stack" hidden>
+          <section class="subcard"><h2>Profil</h2><dl id="me" class="profile"></dl></section>
+          <section class="subcard"><h2>Mon QR code</h2><div class="qr-box"><img id="qr" alt="QR code personnel CampusConnect" width="220" height="220" hidden><p id="qr-url" class="hint" role="status"></p></div></section>
+          <section class="subcard" id="account-biometrics">
+            <h2>Méthodes de connexion</h2>
+            <label class="check"><input type="checkbox" id="a-consent"><span>J’accepte le traitement de mes données biométriques pour enregistrer une méthode de connexion.</span></label>
+            <div class="actions"><button type="button" id="a-fp" class="secondary">Ajouter une clé d’accès</button><button type="button" id="a-face" class="secondary">Enregistrer mon visage</button></div>
+            <div class="actions"><button type="button" id="a-list" class="text-btn" aria-controls="creds">Afficher mes clés d’accès</button></div>
+            <ul id="creds" class="item-list" hidden></ul>
+            <details><summary>Supprimer des données biométriques</summary><div class="actions"><button type="button" id="a-del-face" class="danger">Supprimer mon visage</button><button type="button" id="a-del-fp" class="danger">Supprimer mes clés et retirer le consentement</button></div></details>
+          </section>
+          <section class="subcard"><h2>Session</h2><div class="actions"><button type="button" id="a-logout" class="secondary">Se déconnecter</button><button type="button" id="a-refresh" class="text-btn">Actualiser la session</button></div></section>
+        </div>
+      </section>
+
+      <section id="campaigns" class="tab" aria-labelledby="campaigns-title" hidden>
+        <div class="page-heading"><h1 id="campaigns-title" tabindex="-1">Campagnes d’inscription</h1></div>
+        <div id="campaigns-panel" class="academic-panel"></div>
+      </section>
+
+      <section id="enrollment" class="tab" aria-labelledby="enrollment-title" hidden>
+        <div class="page-heading"><h1 id="enrollment-title" tabindex="-1">Mes inscriptions</h1></div>
+        <div id="enrollment-panel" class="academic-panel"></div>
+      </section>
+
+      <section id="admissions" class="tab" aria-labelledby="admissions-title" hidden>
+        <div class="page-heading"><h1 id="admissions-title" tabindex="-1">Gestion des inscriptions</h1></div>
+        <div id="admissions-panel" class="academic-panel"></div>
+      </section>
+
+      <section id="student" class="tab" aria-labelledby="student-title" hidden>
+        <div class="page-heading"><h1 id="student-title" tabindex="-1">Mon dossier étudiant</h1></div>
+        <div id="student-panel" class="academic-panel"></div>
+      </section>
+
+      <section id="school" class="tab" aria-labelledby="school-title" hidden>
+        <div class="page-heading"><h1 id="school-title" tabindex="-1">Scolarité</h1></div>
+        <div id="school-panel" class="academic-panel"></div>
+      </section>
+
+      <section id="admin" class="tab" aria-labelledby="admin-title" hidden>
+        <div class="page-heading"><h1 id="admin-title" tabindex="-1">Administration</h1><p>Gère les demandes d’inscription et les comptes.</p></div>
+        <p id="adm-out" class="subcard" role="status">Vérification des droits…</p>
+        <div id="adm-in" class="card-stack" hidden>
+          <section class="subcard"><div class="section-heading"><h2>Inscriptions en attente</h2><button type="button" id="ad-pending" class="secondary">Actualiser</button></div><ul id="pending" class="item-list"></ul></section>
+          <section class="subcard"><div class="section-heading"><h2>Utilisateurs</h2><button type="button" id="ad-users" class="secondary">Charger les utilisateurs</button></div><ul id="users" class="item-list"></ul></section>
+          <section class="subcard"><div class="section-heading"><h2>Journal d’audit</h2><button type="button" id="ad-audit" class="secondary">Afficher les derniers événements</button></div><ul id="audit" class="item-list"></ul></section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="cam" aria-labelledby="cam-title">
+    <h2 id="cam-title">Vérification par caméra</h2>
+    <video id="video" autoplay playsinline muted></video><canvas id="canvas" hidden></canvas>
+    <p id="cam-msg" role="status"></p>
+    <button id="cam-cancel" type="button" class="secondary">Annuler</button>
+  </dialog>
+  {{ config|json_script:"cfg" }}
+</body>
+</html>

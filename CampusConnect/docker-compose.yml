@@ -1,0 +1,194 @@
+# Lancement recommandé (identique sous Linux et Windows) : python scripts/campus.py up
+# Équivalent manuel : python scripts/init-local.py
+#                     docker compose --env-file auth_service/.env up -d --build
+# Test sur téléphone via Cloudflare : ajouter --profile phone (voir README, section « Téléphone »).
+name: campusconnect   # nom de projet fixe : les volumes PostgreSQL ne dépendent pas du nom du dossier
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: auth_db
+      POSTGRES_USER: auth_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Exécutez python scripts/init-local.py}
+    volumes: [auth_db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "auth_user", "-d", "auth_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  student-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: student_db
+      POSTGRES_USER: student_user
+      POSTGRES_PASSWORD: ${STUDENT_DB_PASSWORD:?Exécutez python scripts/init-local.py}
+    volumes: [student_db_data:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "student_user", "-d", "student_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  enrollment-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: enrollment_db
+      POSTGRES_USER: enrollment_user
+      POSTGRES_PASSWORD: ${ENROLLMENT_DB_PASSWORD:?Exécutez python scripts/init-local.py}
+    volumes: [enrollment_db_data:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:5434:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "enrollment_user", "-d", "enrollment_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  config-server:
+    build: {context: ".", dockerfile: Dockerfile.java, args: {MODULE: config_service}}
+    environment:
+      CONFIG_BACKEND: native
+      CONFIG_NATIVE_PATH: "file:/config-repo/"
+      ENCRYPT_KEY: ${ENCRYPT_KEY:?Exécutez python scripts/init-local.py}
+      CONFIG_CLIENT_PASSWORD: ${CONFIG_CLIENT_PASSWORD:?Exécutez python scripts/init-local.py}
+      CONFIG_ADMIN_PASSWORD: ${CONFIG_ADMIN_PASSWORD:?Exécutez python scripts/init-local.py}
+    volumes: ["./config-repo:/config-repo:ro"]
+    ports: ["127.0.0.1:8888:8888"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8888/actuator/health"]
+      interval: 4s
+      timeout: 3s
+      retries: 24
+
+  eureka-server:
+    build: {context: ".", dockerfile: Dockerfile.java, args: {MODULE: eureka_service}}
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_CLIENT_PASSWORD: ${CONFIG_CLIENT_PASSWORD}
+    depends_on:
+      config-server: {condition: service_healthy}
+    ports: ["127.0.0.1:8761:8761"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8761/"]
+      interval: 4s
+      timeout: 3s
+      retries: 24
+
+  auth-service:
+    build:
+      context: ./auth_service
+      args:
+        INCLUDE_FACE_MODELS: ${INCLUDE_FACE_MODELS:-true}
+    env_file: ./auth_service/.env
+    environment:
+      DJANGO_DEBUG: "false"
+      DB_ENGINE: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: auth_db
+      DB_USER: auth_user
+      DB_PASSWORD: ${DB_PASSWORD}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,auth-service,.trycloudflare.com}
+      # Auth n'est joignable que par la Gateway : on fait confiance à X-Forwarded-Proto/Host (HTTPS du tunnel).
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-true}
+      ENABLE_TEST_UI: "true"
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: http://eureka-server:8761/eureka
+      EUREKA_INSTANCE_HOST: auth-service
+      CONFIG_SERVER_ENABLED: "true"
+      CONFIG_SERVER_URL: http://config-server:8888
+      WEB_CONCURRENCY: "1"
+    depends_on:
+      db: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+      eureka-server: {condition: service_healthy}
+    ports: ["127.0.0.1:8081:8081"]
+
+  student-service:
+    build: {context: ".", dockerfile: Dockerfile.java, args: {MODULE: student-service}}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Exécutez python scripts/init-local.py}
+      STUDENT_DB_URL: jdbc:postgresql://student-db:5432/student_db
+      STUDENT_DB_PASSWORD: ${STUDENT_DB_PASSWORD}
+      ENROLLMENT_INTERNAL_TOKEN: ${ENROLLMENT_INTERNAL_TOKEN:?Exécutez python scripts/init-local.py}
+      STUDENT_AUTH_BASE_URL: http://auth-service:8081
+      CONFIG_SERVER_ENABLED: "true"
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_CLIENT_PASSWORD: ${CONFIG_CLIENT_PASSWORD}
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: student-service
+    depends_on:
+      student-db: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+      eureka-server: {condition: service_healthy}
+    ports: ["127.0.0.1:8082:8082"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health/readiness"]
+      interval: 4s
+      timeout: 3s
+      retries: 24
+
+  enrollment-service:
+    build: {context: ".", dockerfile: Dockerfile.java, args: {MODULE: enrollment-service}}
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      ENROLLMENT_DB_URL: jdbc:postgresql://enrollment-db:5432/enrollment_db
+      ENROLLMENT_DB_PASSWORD: ${ENROLLMENT_DB_PASSWORD}
+      ENROLLMENT_STUDENT_URL: http://student-service:8082
+      ENROLLMENT_INTERNAL_TOKEN: ${ENROLLMENT_INTERNAL_TOKEN}
+      CONFIG_SERVER_ENABLED: "true"
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_CLIENT_PASSWORD: ${CONFIG_CLIENT_PASSWORD}
+      EUREKA_ENABLED: "true"
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: enrollment-service
+    depends_on:
+      enrollment-db: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+      eureka-server: {condition: service_healthy}
+    ports: ["127.0.0.1:8083:8083"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health/readiness"]
+      interval: 4s
+      timeout: 3s
+      retries: 24
+
+  gateway:
+    build: {context: ".", dockerfile: Dockerfile.java, args: {MODULE: gateway_service}}
+    environment:
+      CONFIG_SERVER_URL: http://config-server:8888
+      CONFIG_CLIENT_PASSWORD: ${CONFIG_CLIENT_PASSWORD}
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    depends_on:
+      config-server: {condition: service_healthy}
+      eureka-server: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Tunnel Cloudflare rapide : URL https://<mots-aléatoires>.trycloudflare.com, nouvelle à chaque démarrage.
+  # Lancer : python scripts/campus.py up --phone   puis   python scripts/campus.py phone
+  tunnel:
+    profiles: [phone]
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    command: tunnel --no-autoupdate ${CLOUDFLARED_EXTRA_ARGS:-} --url http://gateway:8080
+    depends_on: [gateway]
+
+  # Tunnel Cloudflare nommé : URL stable sur votre domaine (jeton CLOUDFLARE_TUNNEL_TOKEN dans auth_service/.env).
+  # Dans le tableau de bord Cloudflare, faire pointer le nom d'hôte public vers http://gateway:8080.
+  tunnel-named:
+    profiles: [phone-named]
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on: [gateway]
+
+volumes:
+  auth_db_data:
+  student_db_data:
+  enrollment_db_data:

@@ -1,0 +1,9 @@
+**/target
+**/.env
+**/.env.config
+**/.venv
+**/__pycache__
+**/.git
+**/.pytest_cache
+**/*.sqlite3
+**/*.log

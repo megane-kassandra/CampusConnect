@@ -1,0 +1,11 @@
+**/target/
+**/.env
+**/.env.config
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/*.sqlite3
+**/.coverage
+**/*.log
+.idea/
+.vscode/
