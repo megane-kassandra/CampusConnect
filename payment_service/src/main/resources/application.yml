@@ -1,0 +1,15 @@
+# Seul fichier de configuration local : tout le reste vient du Config Server
+# (payment-service.yml, payment-service-<profil>.yml dans le dépôt de configuration).
+spring:
+  application:
+    name: payment-service          # pas de tiret bas : le nom sert de route Eureka (lb://PAYMENT-SERVICE)
+  profiles:
+    active: dev                    # remplacé par SPRING_PROFILES_ACTIVE=docker dans Docker
+  config:
+    # PAS de "optional:" : sans Config Server, le service doit refuser de démarrer
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"
+  cloud:
+    config:
+      username: config-client
+      password: ${CONFIG_CLIENT_PASSWORD}
+      fail-fast: true

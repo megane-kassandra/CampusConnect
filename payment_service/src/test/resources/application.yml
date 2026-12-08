@@ -1,0 +1,13 @@
+# Remplace application.yml pendant les tests : aucune dépendance au Config Server ni à Eureka.
+spring:
+  application:
+    name: payment-service
+  cloud:
+    config:
+      enabled: false
+eureka:
+  client:
+    enabled: false
+app:
+  payment:
+    provider: mock
