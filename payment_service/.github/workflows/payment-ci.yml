@@ -1,0 +1,46 @@
+name: Payment Service - CI
+
+on:
+  push:
+    branches: [ christ, main ]
+    paths:
+      - 'payment_service/**'
+      - '.github/workflows/payment-ci.yml'
+  pull_request:
+    branches: [ christ, main ]
+    paths:
+      - 'payment_service/**'
+      - '.github/workflows/payment-ci.yml'
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: payment_service
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Make mvnw executable
+        run: chmod +x mvnw
+
+      - name: Build and run tests with coverage
+        run: ./mvnw clean verify
+
+      - name: Upload JaCoCo Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: payment-jacoco-report
+          path: payment_service/target/site/jacoco
+          retention-days: 7
